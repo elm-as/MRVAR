@@ -1,0 +1,288 @@
+{
+  "project": "MRVAR",
+  "dataset": {
+    "source": "Yahoo Finance daily adjusted closes (SPY, EFA, EEM, IEF, TLT, LQD, GC=F, EURUSD=X)",
+    "pnl_days": 5748,
+    "first_day": "2003-12-02",
+    "last_day": "2025-12-30",
+    "backtest_days": 4683,
+    "worst_daily_loss_musd": 5.48
+  },
+  "primary_kpis": {
+    "selected_model": "Age-Weighted HS (BRW 0.98)",
+    "selected_exception_rate_pct": 1.303,
+    "selected_red_zone_days_pct": 0.0,
+    "selected_es_z2": -0.3489,
+    "selected_basel25_capital_musd": 14.314,
+    "hs_basel25_capital_musd": 15.925,
+    "capital_saving_vs_hs_pct": 10.12
+  },
+  "var_backtest": [
+    {
+      "model_name": "Historical Simulation 250d",
+      "n_days": 4683,
+      "n_exceptions": 68,
+      "exception_rate_pct": 1.452,
+      "kupiec_pof_pvalue": 0.0036,
+      "christoffersen_ind_pvalue": 0.0,
+      "conditional_coverage_pvalue": 0.0,
+      "red_zone_days_pct": 0.59,
+      "worst_window_exceptions": 10
+    },
+    {
+      "model_name": "Age-Weighted HS (BRW 0.98)",
+      "n_days": 4683,
+      "n_exceptions": 61,
+      "exception_rate_pct": 1.303,
+      "kupiec_pof_pvalue": 0.0468,
+      "christoffersen_ind_pvalue": 0.0001,
+      "conditional_coverage_pvalue": 0.0001,
+      "red_zone_days_pct": 0.0,
+      "worst_window_exceptions": 8
+    },
+    {
+      "model_name": "RiskMetrics EWMA Normal",
+      "n_days": 4683,
+      "n_exceptions": 85,
+      "exception_rate_pct": 1.815,
+      "kupiec_pof_pvalue": 0.0,
+      "christoffersen_ind_pvalue": 0.005,
+      "conditional_coverage_pvalue": 0.0,
+      "red_zone_days_pct": 3.68,
+      "worst_window_exceptions": 11
+    },
+    {
+      "model_name": "GARCH(1,1) Student-t",
+      "n_days": 4683,
+      "n_exceptions": 64,
+      "exception_rate_pct": 1.367,
+      "kupiec_pof_pvalue": 0.0169,
+      "christoffersen_ind_pvalue": 0.0,
+      "conditional_coverage_pvalue": 0.0,
+      "red_zone_days_pct": 1.38,
+      "worst_window_exceptions": 10
+    },
+    {
+      "model_name": "Filtered HS (GARCH)",
+      "n_days": 4683,
+      "n_exceptions": 65,
+      "exception_rate_pct": 1.388,
+      "kupiec_pof_pvalue": 0.0117,
+      "christoffersen_ind_pvalue": 0.0021,
+      "conditional_coverage_pvalue": 0.0004,
+      "red_zone_days_pct": 0.0,
+      "worst_window_exceptions": 8
+    }
+  ],
+  "es_backtest_and_capital": [
+    {
+      "model_name": "Historical Simulation 250d",
+      "es_z2_statistic": -0.352,
+      "es_zone": "green",
+      "mean_basel25_capital_musd": 15.925,
+      "mean_frtb_es_capital_musd": 8.702
+    },
+    {
+      "model_name": "Age-Weighted HS (BRW 0.98)",
+      "es_z2_statistic": -0.3489,
+      "es_zone": "green",
+      "mean_basel25_capital_musd": 14.314,
+      "mean_frtb_es_capital_musd": 7.163
+    },
+    {
+      "model_name": "RiskMetrics EWMA Normal",
+      "es_z2_statistic": -0.5688,
+      "es_zone": "green",
+      "mean_basel25_capital_musd": 12.791,
+      "mean_frtb_es_capital_musd": 7.047
+    },
+    {
+      "model_name": "GARCH(1,1) Student-t",
+      "es_z2_statistic": -0.1018,
+      "es_zone": "green",
+      "mean_basel25_capital_musd": 13.505,
+      "mean_frtb_es_capital_musd": 7.377
+    },
+    {
+      "model_name": "Filtered HS (GARCH)",
+      "es_z2_statistic": -0.1794,
+      "es_zone": "green",
+      "mean_basel25_capital_musd": 14.353,
+      "mean_frtb_es_capital_musd": 7.887
+    }
+  ],
+  "stress_windows": [
+    {
+      "window_name": "GFC 2008-09",
+      "model_name": "Historical Simulation 250d",
+      "n_days": 152,
+      "n_exceptions": 8,
+      "worst_loss_musd": 5.12
+    },
+    {
+      "window_name": "GFC 2008-09",
+      "model_name": "Age-Weighted HS (BRW 0.98)",
+      "n_days": 152,
+      "n_exceptions": 3,
+      "worst_loss_musd": 5.12
+    },
+    {
+      "window_name": "GFC 2008-09",
+      "model_name": "RiskMetrics EWMA Normal",
+      "n_days": 152,
+      "n_exceptions": 4,
+      "worst_loss_musd": 5.12
+    },
+    {
+      "window_name": "GFC 2008-09",
+      "model_name": "GARCH(1,1) Student-t",
+      "n_days": 152,
+      "n_exceptions": 5,
+      "worst_loss_musd": 5.12
+    },
+    {
+      "window_name": "GFC 2008-09",
+      "model_name": "Filtered HS (GARCH)",
+      "n_days": 152,
+      "n_exceptions": 4,
+      "worst_loss_musd": 5.12
+    },
+    {
+      "window_name": "Euro Debt 2011",
+      "model_name": "Historical Simulation 250d",
+      "n_days": 131,
+      "n_exceptions": 7,
+      "worst_loss_musd": 2.343
+    },
+    {
+      "window_name": "Euro Debt 2011",
+      "model_name": "Age-Weighted HS (BRW 0.98)",
+      "n_days": 131,
+      "n_exceptions": 3,
+      "worst_loss_musd": 2.343
+    },
+    {
+      "window_name": "Euro Debt 2011",
+      "model_name": "RiskMetrics EWMA Normal",
+      "n_days": 131,
+      "n_exceptions": 2,
+      "worst_loss_musd": 2.343
+    },
+    {
+      "window_name": "Euro Debt 2011",
+      "model_name": "GARCH(1,1) Student-t",
+      "n_days": 131,
+      "n_exceptions": 3,
+      "worst_loss_musd": 2.343
+    },
+    {
+      "window_name": "Euro Debt 2011",
+      "model_name": "Filtered HS (GARCH)",
+      "n_days": 131,
+      "n_exceptions": 5,
+      "worst_loss_musd": 2.343
+    },
+    {
+      "window_name": "COVID 2020",
+      "model_name": "Historical Simulation 250d",
+      "n_days": 75,
+      "n_exceptions": 8,
+      "worst_loss_musd": 5.48
+    },
+    {
+      "window_name": "COVID 2020",
+      "model_name": "Age-Weighted HS (BRW 0.98)",
+      "n_days": 75,
+      "n_exceptions": 5,
+      "worst_loss_musd": 5.48
+    },
+    {
+      "window_name": "COVID 2020",
+      "model_name": "RiskMetrics EWMA Normal",
+      "n_days": 75,
+      "n_exceptions": 6,
+      "worst_loss_musd": 5.48
+    },
+    {
+      "window_name": "COVID 2020",
+      "model_name": "GARCH(1,1) Student-t",
+      "n_days": 75,
+      "n_exceptions": 6,
+      "worst_loss_musd": 5.48
+    },
+    {
+      "window_name": "COVID 2020",
+      "model_name": "Filtered HS (GARCH)",
+      "n_days": 75,
+      "n_exceptions": 4,
+      "worst_loss_musd": 5.48
+    },
+    {
+      "window_name": "Rates Shock 2022",
+      "model_name": "Historical Simulation 250d",
+      "n_days": 260,
+      "n_exceptions": 8,
+      "worst_loss_musd": 2.85
+    },
+    {
+      "window_name": "Rates Shock 2022",
+      "model_name": "Age-Weighted HS (BRW 0.98)",
+      "n_days": 260,
+      "n_exceptions": 6,
+      "worst_loss_musd": 2.85
+    },
+    {
+      "window_name": "Rates Shock 2022",
+      "model_name": "RiskMetrics EWMA Normal",
+      "n_days": 260,
+      "n_exceptions": 6,
+      "worst_loss_musd": 2.85
+    },
+    {
+      "window_name": "Rates Shock 2022",
+      "model_name": "GARCH(1,1) Student-t",
+      "n_days": 260,
+      "n_exceptions": 5,
+      "worst_loss_musd": 2.85
+    },
+    {
+      "window_name": "Rates Shock 2022",
+      "model_name": "Filtered HS (GARCH)",
+      "n_days": 260,
+      "n_exceptions": 3,
+      "worst_loss_musd": 2.85
+    }
+  ],
+  "hyperparameters": {
+    "start_date": "2003-12-01",
+    "end_date": "2025-12-31",
+    "backtest_start": "2008-01-01",
+    "notional_usd": 100000000.0,
+    "var_level": 0.99,
+    "es_level": 0.975,
+    "hs_window": 250,
+    "fhs_window": 250,
+    "garch_window": 750,
+    "garch_refit_every": 21,
+    "brw_decay": 0.98,
+    "ewma_decay": 0.94,
+    "traffic_light_window": 250,
+    "capital_avg_window": 60,
+    "holding_period_days": 10,
+    "weights": {
+      "SPY": 0.25,
+      "EFA": 0.1,
+      "EEM": 0.1,
+      "IEF": 0.15,
+      "TLT": 0.1,
+      "LQD": 0.15,
+      "GC=F": 0.1,
+      "EURUSD=X": 0.05
+    }
+  },
+  "figures": [
+    "mrvar_pnl_var_exceptions.png",
+    "mrvar_basel_traffic_light.png",
+    "mrvar_capital_es_backtest.png"
+  ]
+}
