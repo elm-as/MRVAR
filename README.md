@@ -35,14 +35,21 @@
 ## Table of Contents
 
 1. [Problem & Zero-Look-Ahead Protocol](#problem--zero-look-ahead-protocol)
-2. [System Architecture](#system-architecture)
-3. [Trading Book, Variables & Hyperparameters](#trading-book-variables--hyperparameters)
-4. [99% VaR Coverage Backtest (2008–2025)](#99-var-coverage-backtest-20082025)
-5. [Expected Shortfall Z2 Test & Capital](#expected-shortfall-z2-test--capital)
-6. [Stress Windows](#stress-windows)
-7. [Visual Evidence & Interactive Dashboard](#visual-evidence--interactive-dashboard)
-8. [Quickstart & Reproduction](#quickstart--reproduction)
-9. [Scientific Conclusion](#scientific-conclusion)
+2. [Key Contributions](#key-contributions)
+3. [Tech Stack](#tech-stack)
+4. [System Architecture](#system-architecture)
+5. [Trading Book, Variables & Hyperparameters](#trading-book-variables--hyperparameters)
+6. [Mathematical Formulation](#mathematical-formulation)
+7. [99% VaR Coverage Backtest (2008–2025)](#99-var-coverage-backtest-20082025)
+8. [Expected Shortfall Z2 Test & Capital](#expected-shortfall-z2-test--capital)
+9. [Stress Windows](#stress-windows)
+10. [Visual Evidence & Interactive Dashboard](#visual-evidence--interactive-dashboard)
+11. [Quickstart & Reproduction](#quickstart--reproduction)
+12. [Project Structure](#project-structure)
+13. [Scientific Conclusion](#scientific-conclusion)
+14. [Roadmap](#roadmap)
+15. [FAQ](#faq)
+16. [Author](#author)
 
 ---
 
@@ -53,6 +60,34 @@ A bank's internal market-risk model sets regulatory capital only if it survives 
 1. **Strict out-of-sample forecasting**: the forecast for day `t` uses returns up to `t-1` only. GARCH parameters are re-estimated every 21 days on the trailing 750 days and then frozen for the next block (verified by a dedicated look-ahead test).
 2. **Common backtest window**: all five models are aligned on the same `4,683` days (`2008-01-02` to `2025-12-30`), which includes the 2008 crash, the 2011 euro-debt crisis, COVID-19 and the 2022 rates shock.
 3. **Full validation toolkit**: Kupiec proportion-of-failures, Christoffersen independence and conditional coverage, rolling Basel traffic light, Acerbi-Szekely Z2 for ES, and Basel 2.5 / FRTB-style capital proxies.
+
+---
+
+## Key Contributions
+
+| Component | Implementation | Impact |
+|---|---|---|
+| **Market Data Loader** | `yfinance` adjusted closes for 8 instruments from 2003-12-01, calendar alignment across equity, rates, credit, gold and FX | Real multi-asset history covering 4 crises |
+| **Constant-Mix Trading Book** | $100M book rebalanced daily to fixed weights, daily P&L in USD | One P&L series every model is judged on |
+| **Five VaR / ES Engines** | Plain HS, age-weighted HS (BRW), RiskMetrics EWMA Normal, GARCH(1,1)-t, Filtered HS | From no dynamics to full volatility filtering |
+| **Look-Ahead-Free GARCH** | Refit every 21 days on the trailing 750 days with `arch`, parameters frozen until the next refit | Day-`t` forecast never sees day `t` |
+| **Basel Backtesting Toolkit** | Kupiec POF, Christoffersen independence and conditional coverage, rolling 250-day traffic light, Acerbi-Szekely Z2 | Supervisory view of each model |
+| **Capital Engine** | Basel 2.5 VaR charge with plus factor, FRTB-style ES proxy, 10-day scaling | Turns coverage into dollars of capital |
+| **Stress-Window Audit** | Exception counts in GFC 2008-09, euro debt 2011, COVID 2020, rates shock 2022 | Shows where each model breaks |
+
+---
+
+## Tech Stack
+
+| Layer | Tools |
+|---|---|
+| **Language & Shell** | Python 3.10+, PowerShell (`run.ps1`) |
+| **Data** | `yfinance`, `pandas`, `numpy` |
+| **Volatility Models** | `arch` (GARCH(1,1) Student-t), NumPy EWMA and weighted historical simulation |
+| **Statistics** | `scipy.stats` (chi-square tests, Student-t and Normal quantiles) |
+| **Visualization** | `matplotlib` (300 DPI PNG), `plotly` (HTML dashboard) |
+| **Notebook** | `jupyter`, `nbconvert` |
+| **Testing** | `pytest` (13 tests: look-ahead guard, coverage tests, traffic light, capital, `ELMAS.md` AST audit) |
 
 ---
 
@@ -104,6 +139,46 @@ flowchart LR
 | `traffic_light_window` | `250` | Supervisory exception count window |
 | `capital_avg_window` / `holding_period_days` | `60` / `10` | Basel averaging and √10 horizon scaling |
 | `garch_window` / `garch_refit_every` | `750` / `21` | Three-year estimation, monthly recalibration |
+
+---
+
+## Mathematical Formulation
+
+### 1. VaR and ES
+
+For the loss $L_t = -\text{P\&L}_t$ and information up to $t-1$:
+
+$$\text{VaR}^{\alpha}_t = \inf\{\ell : P(L_t \le \ell \mid \mathcal{F}_{t-1}) \ge \alpha\}, \qquad \text{ES}^{\alpha}_t = E[L_t \mid L_t \ge \text{VaR}^{\alpha}_t, \mathcal{F}_{t-1}]$$
+
+with $\alpha = 0.99$ for VaR and $0.975$ for ES.
+
+### 2. Volatility Models
+
+$$\text{EWMA:}\quad \sigma_t^2 = \lambda \sigma_{t-1}^2 + (1 - \lambda) r_{t-1}^2, \quad \lambda = 0.94$$
+
+$$\text{GARCH(1,1)-t:}\quad \sigma_t^2 = \omega + a\, r_{t-1}^2 + b\, \sigma_{t-1}^2, \quad r_t = \sigma_t \sqrt{\tfrac{\nu - 2}{\nu}}\, \varepsilon_t,\ \varepsilon_t \sim t_\nu$$
+
+**Age-weighted HS (BRW)**: observation $k$ days old gets weight $w_k \propto 0.98^{k}$ over the last 250 days. **Filtered HS**: standardized residuals $r_s / \sigma_s$ are rescaled by today's $\sigma_t$ before taking empirical quantiles.
+
+### 3. Kupiec Proportion of Failures
+
+With $x$ exceptions in $T$ days and $p = 0.01$, $\hat{p} = x/T$:
+
+$$LR_{\text{POF}} = -2 \ln\frac{(1-p)^{T-x} p^{x}}{(1-\hat{p})^{T-x} \hat{p}^{x}} \sim \chi^2_1$$
+
+Christoffersen adds a first-order Markov test of exception clustering ($LR_{\text{IND}} \sim \chi^2_1$) and $LR_{\text{CC}} = LR_{\text{POF}} + LR_{\text{IND}} \sim \chi^2_2$.
+
+### 4. Acerbi-Szekely Z2
+
+$$Z_2 = 1 - \frac{1}{T \cdot 0.025}\sum_{t=1}^{T} \frac{L_t\, \mathbb{1}[L_t > \text{VaR}^{0.975}_t]}{\text{ES}^{0.975}_t}$$
+
+Negative values mean the ES forecast is too low.
+
+### 5. Capital
+
+$$K^{\text{B2.5}}_t = \sqrt{10}\,\max\left(\text{VaR}_{t},\ (3 + k_t)\,\overline{\text{VaR}}_{60}\right), \qquad K^{\text{FRTB}}_t = \sqrt{10}\,\max\left(\text{ES}_{t},\ (1.5 + k_t)\,\overline{\text{ES}}_{60}\right)$$
+
+where $k_t$ is the Basel plus factor from the trailing 250-day exception count (0 in green, table value in yellow, 1 in red).
 
 ---
 
@@ -182,6 +257,48 @@ The first run downloads prices from Yahoo Finance into `data/raw/` (git-ignored)
 
 ---
 
+## Project Structure
+
+```text
+MRVAR/
+├── artifacts/
+│   ├── dashboard.html                   # Plotly HTML dashboard
+│   └── results.json                     # Full metrics export
+├── data/
+│   └── raw/                             # Cached Yahoo Finance prices (git-ignored)
+├── images/
+│   ├── mrvar_basel_traffic_light.png
+│   ├── mrvar_capital_es_backtest.png
+│   └── mrvar_pnl_var_exceptions.png
+├── notebooks/
+│   └── mrvar_market_risk_backtesting_study.ipynb
+├── src/
+│   ├── core/
+│   │   ├── mrvar_config.py              # Book weights, levels, windows
+│   │   └── mrvar_contracts.py           # Typed domain contracts
+│   ├── ingestion/
+│   │   └── yahoo_market_loader.py       # yfinance download + calendar alignment
+│   ├── features/
+│   │   └── trading_book_pnl.py          # Constant-mix $100M P&L
+│   ├── modeling/
+│   │   └── var_es_forecasters.py        # HS, BRW, EWMA, GARCH-t, FHS
+│   ├── evaluation/
+│   │   └── basel_backtesting.py         # Kupiec, Christoffersen, Z2, capital
+│   └── visualization/
+│       ├── mrvar_plotly_dashboard.py
+│       └── mrvar_static_figures.py
+├── tests/
+│   ├── test_elmas_compliance.py
+│   └── test_mrvar_var_es_backtesting.py
+├── ELMAS.md                             # ElmasCore development charter
+├── main.py                              # Orchestrator
+├── pytest.ini
+├── requirements.txt
+└── run.ps1                              # One-click runner
+```
+
+---
+
 ## Scientific Conclusion
 
 1. **No model achieves exact coverage over 18 years.** Every engine breaks its 99% VaR on 1.30% to 1.82% of days, and the Christoffersen test rejects independence for all five: exceptions arrive in clusters at regime changes, which is exactly what the Basel traffic light penalises.
@@ -190,3 +307,41 @@ The first run downloads prices from Yahoo Finance into `data/raw/` (git-ignored)
 4. **GARCH-t gives the most accurate ES** (`Z2 = -0.10`), so for an FRTB desk the volatility model matters more for the tail mean than for the quantile.
 
 Limitations: one fixed-weight book, no intraday or liquidity-horizon cascade, and `GC=F` is a rolled futures series, so roll days add a small amount of artificial P&L noise.
+
+---
+
+## Roadmap
+
+- [x] Real 8-instrument book from 2003 with daily P&L
+- [x] Five VaR / ES engines with look-ahead-free GARCH refits
+- [x] Kupiec, Christoffersen, traffic light, Z2 and capital proxies
+- [x] Stress-window exception audit
+- [ ] FRTB liquidity-horizon cascade and stressed-period calibration
+- [ ] Full revaluation of the bond ETFs from yield-curve factors (see YCFMD)
+- [ ] Filtered HS with a multivariate DCC-GARCH instead of a single P&L series
+- [ ] Rolling-weight books and options exposures
+
+---
+
+## FAQ
+
+**Why does every model fail the Christoffersen test?**  
+Over 18 years, exceptions bunch up when the market switches regime (2008, March 2020). Even models that react quickly need a few days to catch up, so exceptions are not independent.
+
+**Why is the cheapest model (EWMA Normal) not the best?**  
+Its Gaussian tails understate extreme losses, so it breaks often. On paper its average VaR is the lowest, but the red-zone multiplier of 4 that it triggers in 2020 wipes out that saving.
+
+**What does age-weighting change?**  
+Plain HS gives the same weight to a quiet day 11 months ago and yesterday's crash. BRW gives recent days more weight (half-life of about 34 days), so the VaR moves up quickly after a shock and comes back down when calm returns.
+
+---
+
+## Author
+
+<div align="center">
+
+**ElmasCore** &bull; *From Data to Systems*
+
+[![GitHub](https://img.shields.io/badge/GitHub-elm--as-181717?style=for-the-badge&logo=github)](https://github.com/elm-as)
+
+</div>
