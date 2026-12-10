@@ -335,7 +335,7 @@ Its Gaussian tails understate extreme losses, so it breaks often. On paper its a
 Plain HS gives the same weight to a quiet day 11 months ago and yesterday's crash. BRW gives recent days more weight (half-life of about 34 days), so the VaR moves up quickly after a shock and comes back down when calm returns.
 
 ---
-
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/elm-as/mrvar?utm_source=readme&utm_medium=badge)
 ## Author
 
 <div align="center">
